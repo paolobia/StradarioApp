@@ -385,8 +385,10 @@ namespace StradarioApp.Services
                 int iLon     = IndexOf(cols, "longitude");
                 int iPop     = IndexOf(cols, "population");
                 // Facoltative: senza, "città - nazione" mostra solo la città.
-                int iCountry = IndexOf(cols, "country code");
-                int iFeature = IndexOf(cols, "feature code");
+                int iCountry = IndexOf(cols, "country_code");
+                if (iCountry < 0) iCountry = IndexOf(cols, "country code");
+                int iFeature = IndexOf(cols, "feature_code");
+                if (iFeature < 0) iFeature = IndexOf(cols, "feature code");
 
                 if (iName < 0 || iLat < 0 || iLon < 0 || iPop < 0)
                 {
