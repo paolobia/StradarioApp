@@ -987,15 +987,8 @@ namespace StradarioApp.Services
                 return place == null ? header : $"{header}   {place}";
             }
 
-            // Schizzo della giornata, in alto a destra: finché si scrive al
-            // suo fianco (y < mapBottom) il testo va a capo prima di lui.
-            DayMapSketch? daySketch = null;
-            double mapBottom = 0;
-            double MapReserve() => y < mapBottom ? DayMapSketch.Width + 10 : 0;
-
             void PageBreak()
             {
-                mapBottom = 0;
                 FlushColumnLine();
                 NewPage();
                 lineTopY = y;
@@ -1003,7 +996,7 @@ namespace StradarioApp.Services
                     DrawGroupHeader(currentGroupDay.Value, continued: true);
             }
 
-            void DrawGroupHeader(DateTime day, bool continued, double contentH = rowH)
+            void DrawGroupHeader(DateTime day, bool continued)
             {
                 FlushColumnLine();
                 // Riserva spazio anche per almeno una riga di contenuto sotto
@@ -1016,7 +1009,7 @@ namespace StradarioApp.Services
                 // scatta qui, si passa pagina PRIMA di scrivere qualunque
                 // cosa: niente PageBreak() (che disegnerebbe sempre
                 // "(segue)"), la nuova pagina ha la prima vera apparizione.
-                if (!continued && y + groupGapAbove + headerRowH + contentH > h - margin)
+                if (!continued && y + groupGapAbove + headerRowH + rowH > h - margin)
                 {
                     NewPage();
                     lineTopY = y;
@@ -1042,17 +1035,7 @@ namespace StradarioApp.Services
                 {
                     lastDay = day;
                     currentGroupDay = day;
-                    y = Math.Max(y, mapBottom); // il giorno precedente finisce sotto il suo schizzo
-                    mapBottom = 0;
-                    daySketch = DayMapSketch.Build(day,
-                        entries.Where(e => e.Date!.Value.Date == day).ToList(), poiGroups, percorsi);
-                    DrawGroupHeader(day, continued: false,
-                        daySketch == null ? rowH : DayMapSketch.Height + 4);
-                    if (daySketch != null)
-                    {
-                        daySketch.Draw(gfx!, margin + tableWidth - DayMapSketch.Width, y);
-                        mapBottom = y + DayMapSketch.Height + 4;
-                    }
+                    DrawGroupHeader(day, continued: false);
                 }
 
                 // Margine di sicurezza a destra ridotto a 4pt (era 18, un
@@ -1060,7 +1043,7 @@ namespace StradarioApp.Services
                 // — bordate, quindi il limite destro è ben visibile — un
                 // margine troppo largo si vedeva come spazio sprecato
                 // rispetto al margine pagina, segnalato dall'utente.
-                double descWidth = tableWidth - iconSize - timeColWidth - 8 - MapReserve();
+                double descWidth = tableWidth - iconSize - timeColWidth - 8;
                 var descLines = MarkdownPdfRenderer.Layout(gfx!, entry.Description, descFont, descWidth);
 
                 // L'etichetta va sempre a capo su più righe se non entra,
@@ -1070,15 +1053,13 @@ namespace StradarioApp.Services
                 // cresce di conseguenza quando serve più di una riga.
                 double iconX = margin + timeColWidth;
                 double contentX = iconX + iconSize + 4;
-                int? number = entry.IsRoute ? null : daySketch?.NumberAt(entry.Lat, entry.Lon);
-                double badgeW = number.HasValue ? 2 * DayMapSketch.BadgeRadius + 3 : 0;
                 string labelText = entry.IsStart switch
                 {
                     true  => $"Inizio: {entry.Label}",
                     false => $"Fine: {entry.Label}",
                     null  => entry.Label
                 };
-                double labelWidth = margin + tableWidth - contentX - badgeW - 2 - MapReserve();
+                double labelWidth = margin + tableWidth - contentX - 2;
                 var labelLines = WrapText(gfx!, labelText, labelFont, labelWidth);
                 double entryRowH = Math.Max(rowH, labelLines.Count * descRowH);
 
@@ -1100,15 +1081,11 @@ namespace StradarioApp.Services
                 double iconY = y + (entryRowH - iconSize * 0.85) / 2.0;
                 gfx.DrawImage(GetIcon(entry.Icon), iconX, iconY, iconSize * 0.85, iconSize * 0.85);
 
-                if (number.HasValue)
-                    DayMapSketch.DrawBadge(gfx, contentX + DayMapSketch.BadgeRadius, y + entryRowH / 2,
-                        number.Value, entry.Icon);
-
                 double ly = y + (entryRowH - labelLines.Count * descRowH) / 2.0;
                 foreach (var line in labelLines)
                 {
                     gfx.DrawString(line, labelFont, XBrushes.Black,
-                        new XRect(contentX + badgeW, ly, labelWidth, descRowH), XStringFormats.CenterLeft);
+                        new XRect(contentX, ly, labelWidth, descRowH), XStringFormats.CenterLeft);
                     ly += descRowH;
                 }
                 y += entryRowH;
@@ -1139,14 +1116,11 @@ namespace StradarioApp.Services
                     // esplicita dell'utente: la larghezza che occupavano va
                     // tutta all'etichetta, che ora va a capo su più righe
                     // invece di essere troncata con l'ellissi.
-                    double npFullWidth = margin + tableWidth - npContentX - 2;
+                    double npLabelWidth = margin + tableWidth - npContentX - 2;
 
                     foreach (var np in entry.NestedPoints)
                     {
-                        int? npNumber = daySketch?.NumberAt(np.Lat, np.Lon);
-                        double npBadgeW = npNumber.HasValue ? 2 * DayMapSketch.BadgeRadius + 3 : 0;
-                        double npLabelWidth = npFullWidth - MapReserve();
-                        var npLabelLines = WrapText(gfx!, np.Label, nestedFont, npLabelWidth - npBadgeW);
+                        var npLabelLines = WrapText(gfx!, np.Label, nestedFont, npLabelWidth);
                         var npDescLines = MarkdownPdfRenderer.Layout(gfx!, np.Description, nestedDescFont, npLabelWidth);
                         double npRowH = Math.Max(nestedRowH, npLabelLines.Count * nestedDescRowH);
                         if (y + npRowH > h - margin)
@@ -1162,15 +1136,11 @@ namespace StradarioApp.Services
                         double npIconY = y + (npRowH - nestedIconSize * 0.85) / 2.0;
                         gfx!.DrawImage(GetIcon(np.Icon), nestedX, npIconY, nestedIconSize * 0.85, nestedIconSize * 0.85);
 
-                        if (npNumber.HasValue)
-                            DayMapSketch.DrawBadge(gfx!, npContentX + DayMapSketch.BadgeRadius, y + npRowH / 2,
-                                npNumber.Value, np.Icon);
-
                         double nly = y + (npRowH - npLabelLines.Count * nestedDescRowH) / 2.0;
                         foreach (var line in npLabelLines)
                         {
                             gfx.DrawString(line, nestedFont, XBrushes.Black,
-                                new XRect(npContentX + npBadgeW, nly, npLabelWidth - npBadgeW, nestedDescRowH), XStringFormats.CenterLeft);
+                                new XRect(npContentX, nly, npLabelWidth, nestedDescRowH), XStringFormats.CenterLeft);
                             nly += nestedDescRowH;
                         }
                         y += npRowH;
@@ -1186,8 +1156,6 @@ namespace StradarioApp.Services
                     }
                 }
             }
-
-            y = Math.Max(y, mapBottom);
 
             // Tratto finale della riga, per l'ultima pagina (le pagine
             // precedenti sono già state chiuse da PageBreak sopra).

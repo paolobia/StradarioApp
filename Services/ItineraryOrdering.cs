@@ -49,8 +49,7 @@ namespace StradarioApp.Services
         string    ColorHex,
         PoiIconType Icon,
         string?   Description,
-        List<ItineraryNestedPoint>? NestedPoints = null,
-        bool      IsRoute = false);
+        List<ItineraryNestedPoint>? NestedPoints = null);
 
     public static class ItineraryOrdering
     {
@@ -269,7 +268,7 @@ namespace StradarioApp.Services
 
                         entries.Add(new ItineraryEntry(
                             route.StartDateTime, route.Label, true, pStart.Lon, pStart.Lat,
-                            route.ColorHex, PoiIconType.Pin, route.Description, nestedPoints, IsRoute: true));
+                            route.ColorHex, PoiIconType.Pin, route.Description, nestedPoints));
                     }
                     else if (nestedPoints != null)
                     {
@@ -287,7 +286,7 @@ namespace StradarioApp.Services
 
                         entries.Add(new ItineraryEntry(
                             route.StartDateTime, route.Label, true, pStart.Lon, pStart.Lat,
-                            route.ColorHex, PoiIconType.Pin, route.Description, remainingNested, IsRoute: true));
+                            route.ColorHex, PoiIconType.Pin, route.Description, remainingNested));
 
                         entries.Add(new ItineraryEntry(
                             route.EndDateTime, lastPoint.Label, null, lastPoint.Lon, lastPoint.Lat,
@@ -297,12 +296,12 @@ namespace StradarioApp.Services
                     {
                         entries.Add(new ItineraryEntry(
                             route.StartDateTime, route.Label, true, pStart.Lon, pStart.Lat,
-                            route.ColorHex, PoiIconType.Pin, route.Description, null, IsRoute: true));
+                            route.ColorHex, PoiIconType.Pin, route.Description, null));
 
                         var pEnd = route.Points[^1];
                         entries.Add(new ItineraryEntry(
                             route.EndDateTime, route.Label, false, pEnd.Lon, pEnd.Lat,
-                            route.ColorHex, PoiIconType.Pin, null, null, IsRoute: true));
+                            route.ColorHex, PoiIconType.Pin, null, null));
                     }
                 }
                 else
@@ -312,7 +311,7 @@ namespace StradarioApp.Services
                     var p = hasStart ? route.Points[0] : route.Points[^1];
                     entries.Add(new ItineraryEntry(
                         route.StartDateTime ?? route.EndDateTime, route.Label, null, p.Lon, p.Lat,
-                        route.ColorHex, PoiIconType.Pin, route.Description, nestedPoints, IsRoute: true));
+                        route.ColorHex, PoiIconType.Pin, route.Description, nestedPoints));
                 }
             }
 

@@ -51,25 +51,15 @@ namespace StradarioApp.Services
             return place.Length == 0 ? null : place;
         }
 
-        // Dove si dorme quel giorno (hotel con date che lo coprono), o null.
-        public static (double Lat, double Lon)? OvernightPosition(DateTime day, List<PoiGroup> poiGroups)
+        private static (double Lat, double Lon, string? Description)? FindPosition(DateTime day,
+            List<PoiGroup> poiGroups, List<Percorso> percorsi, out bool overnight)
         {
-            var hotel = FindHotel(day.Date, poiGroups);
-            return hotel == null ? null : (hotel.Lat, hotel.Lon);
-        }
-
-        // L'hotel col check-in più recente vince in caso di sovrapposizioni.
-        private static PoiItem? FindHotel(DateTime day, List<PoiGroup> poiGroups) =>
-            poiGroups.SelectMany(g => g.Items)
+            // L'hotel col check-in più recente vince in caso di sovrapposizioni.
+            var hotel = poiGroups.SelectMany(g => g.Items)
                 .Where(i => i.Icon == PoiIconType.Hotel && i.DateStart.HasValue && i.DateEnd.HasValue
                             && i.DateStart.Value.Date <= day && day < i.DateEnd.Value.Date)
                 .OrderByDescending(i => i.DateStart)
                 .FirstOrDefault();
-
-        private static (double Lat, double Lon, string? Description)? FindPosition(DateTime day,
-            List<PoiGroup> poiGroups, List<Percorso> percorsi, out bool overnight)
-        {
-            var hotel = FindHotel(day, poiGroups);
             overnight = hotel != null;
             if (hotel != null) return (hotel.Lat, hotel.Lon, hotel.Description);
 
