@@ -25,7 +25,8 @@ using StradarioApp.Models;
 
 namespace StradarioApp.Services
 {
-    public record CityEntry(string Name, double Lat, double Lon, long Population);
+    public record CityEntry(string Name, double Lat, double Lon, long Population,
+        string Country = "", string FeatureCode = "");
 
     public static class CityDatabase
     {
@@ -121,6 +122,50 @@ namespace StradarioApp.Services
 
             return _cities.Count(c => c.Lon >= bounds.MinLon && c.Lon <= bounds.MaxLon &&
                                        c.Lat >= bounds.MinLat && c.Lat <= bounds.MaxLat);
+        }
+
+        // La città "di riferimento" di un punto: tra quelle entro
+        // MainCityRadiusKm quella che pesa di più per popolazione e vicinanza
+        // (così un hotel nel centro di Bangkok dà "Bangkok" e non il
+        // distretto più vicino); i quartieri (PPLX) sono esclusi. Se non ce
+        // n'è nessuna nel raggio, la più vicina entro ~1 grado.
+        private const double MainCityRadiusKm = 15;
+
+        // `preferMetropolis`: per le posizioni che non sono un pernottamento
+        // (tipicamente un aeroporto fuori città) vince una metropoli entro
+        // MetropolisRadiusKm: Fiumicino è "Rome", non la frazione accanto.
+        private const double MetropolisRadiusKm = 35;
+        private const long   MetropolisPopulation = 1_000_000;
+
+        public static CityEntry? FindMainCity(double lat, double lon, bool preferMetropolis = false)
+        {
+            EnsureLoaded();
+            if (_cities == null || _cities.Count == 0)
+                return null;
+
+            double cos = Math.Cos(lat * Math.PI / 180);
+            var near = _cities
+                .Where(c => Math.Abs(c.Lat - lat) < 1 && Math.Abs(c.Lon - lon) < 1 && c.FeatureCode != "PPLX")
+                .Select(c => (City: c, Km: 111 * Math.Sqrt(Math.Pow(c.Lat - lat, 2) + Math.Pow((c.Lon - lon) * cos, 2))))
+                .ToList();
+
+            if (preferMetropolis)
+            {
+                // Solo nella stessa nazione: l'aeroporto di Hong Kong non è
+                // "Shenzhen" perché più popolosa oltre il confine.
+                string country = near.Count > 0 ? near.MinBy(x => x.Km).City.Country : "";
+                var big = near.Where(x => x.Km <= MetropolisRadiusKm && x.City.Population >= MetropolisPopulation
+                        && x.City.Country == country)
+                    .ToList();
+                if (big.Count > 0)
+                    return big.MaxBy(x => x.City.Population).City;
+            }
+
+            var inRadius = near.Where(x => x.Km <= MainCityRadiusKm).ToList();
+            if (inRadius.Count > 0)
+                return inRadius.MaxBy(x => (x.City.Population + 1) / (1 + Math.Pow(x.Km / 5, 2))).City;
+
+            return near.Count > 0 ? near.MinBy(x => x.Km).City : null;
         }
 
         // Cerca città per nome (anche parziale, case-insensitive, in
@@ -303,7 +348,7 @@ namespace StradarioApp.Services
                     if (!double.TryParse(f[5], NumberStyles.Float, CultureInfo.InvariantCulture, out double lon)) continue;
                     long.TryParse(f[14], out long pop);
 
-                    result.Add(new CityEntry(f[1], lat, lon, pop));
+                    result.Add(new CityEntry(f[1], lat, lon, pop, f[8], f[7]));
                 }
             }
             catch (Exception ex)
@@ -339,6 +384,9 @@ namespace StradarioApp.Services
                 int iLat     = IndexOf(cols, "latitude");
                 int iLon     = IndexOf(cols, "longitude");
                 int iPop     = IndexOf(cols, "population");
+                // Facoltative: senza, "città - nazione" mostra solo la città.
+                int iCountry = IndexOf(cols, "country code");
+                int iFeature = IndexOf(cols, "feature code");
 
                 if (iName < 0 || iLat < 0 || iLon < 0 || iPop < 0)
                 {
@@ -362,7 +410,9 @@ namespace StradarioApp.Services
 
                     long.TryParse(f[iPop], out long pop);
 
-                    result.Add(new CityEntry(f[iName], lat, lon, pop));
+                    result.Add(new CityEntry(f[iName], lat, lon, pop,
+                        iCountry >= 0 && iCountry < f.Count ? f[iCountry] : "",
+                        iFeature >= 0 && iFeature < f.Count ? f[iFeature] : ""));
                 }
             }
             catch (Exception ex)

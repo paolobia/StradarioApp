@@ -140,6 +140,15 @@ The app has no MVVM/binding framework — it's a code-behind Avalonia app where
   references in its borders, and the scale bar is drawn in the south border
   strip (below the map, not overlaid on it).
 
+- **"Dove sono" nelle intestazioni di giornata del Piano di viaggio**
+  (`Services/DayLocation`): "Giovedì 28/01/2027   Kaohsiung - Taiwan". Scelta
+  dell'utente: conta dove si DORME (POI con icona Hotel, `DateStart <= giorno
+  < DateEnd`), anche nei giorni di spostamento; senza hotel, l'ultima posizione
+  datata del giorno. La città viene da `CityDatabase.FindMainCity` (nomi e
+  nazione in inglese, come GeoNames). Se la descrizione dell'hotel inizia con
+  un testo in grassetto, quello sostituisce il nome della città (tagliato al
+  primo " - "): nessun campo nuovo nel `.stradario`.
+
 - **"Genera PDF" previews before asking where to save.** `OnGeneratePdf` in
   `UI/MainWindow` no longer asks for a destination path upfront: it renders
   straight to a temp file (`Path.GetTempPath()`), opens it in the OS default

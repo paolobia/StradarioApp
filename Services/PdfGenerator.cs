@@ -979,6 +979,14 @@ namespace StradarioApp.Services
 
             DateTime? currentGroupDay = null;
 
+            // "Dove sono" quel giorno (v. DayLocation), in coda all'intestazione.
+            string DayHeaderText(DateTime day)
+            {
+                string header = ItineraryOrdering.FormatDayHeader(day);
+                string? place = DayLocation.Describe(day, poiGroups, percorsi);
+                return place == null ? header : $"{header}   {place}";
+            }
+
             void PageBreak()
             {
                 FlushColumnLine();
@@ -1010,8 +1018,8 @@ namespace StradarioApp.Services
 
                 bool isSunday = day.DayOfWeek == DayOfWeek.Sunday;
                 string headerText = continued
-                    ? $"{ItineraryOrdering.FormatDayHeader(day)} - segue"
-                    : ItineraryOrdering.FormatDayHeader(day);
+                    ? $"{DayHeaderText(day)} - segue"
+                    : DayHeaderText(day);
                 gfx!.DrawString(headerText, dayHeaderFont, isSunday ? XBrushes.DarkRed : XBrushes.Black,
                     new XRect(margin, y, tableWidth, headerRowH), XStringFormats.TopLeft);
                 y += headerRowH;
