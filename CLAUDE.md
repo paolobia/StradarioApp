@@ -149,6 +149,12 @@ The app has no MVVM/binding framework — it's a code-behind Avalonia app where
   un testo in grassetto, quello sostituisce il nome della città (tagliato al
   primo " - "): nessun campo nuovo nel `.stradario`.
 
+- **Schizzo del giorno nel Piano di viaggio** (`Services/DayMapSketch`):
+  in alto a destra di ogni giornata, vettoriale, solo linee dei percorsi e
+  punti numerati (stessi numeri accanto alle tappe in elenco), fondo bianco
+  senza tile: scelta dell'utente. Il testo va a capo prima del disegno. Punti
+  a oltre 150 km dall'hotel di quella notte restano fuori.
+
 - **"Genera PDF" previews before asking where to save.** `OnGeneratePdf` in
   `UI/MainWindow` no longer asks for a destination path upfront: it renders
   straight to a temp file (`Path.GetTempPath()`), opens it in the OS default
