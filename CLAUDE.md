@@ -157,7 +157,9 @@ The app has no MVVM/binding framework — it's a code-behind Avalonia app where
   glyphs) so the same pin renders identically on the interactive map
   (`MapRenderer.DrawPois`), on the printed page bitmaps
   (`PdfGenerator.DrawPoisOnBitmap`), and as an embedded PNG in exported KMZ
-  files. `Services/PoiService` handles KMZ import/export (KML `<Folder>` =
+  files. A pin's color depends only on its `PoiIconType`
+  (`PoiIconRenderer.ColorFor`), never on the group/route `ColorHex`; the
+  color argument of `Draw` is just an override (B/N printing). `Services/PoiService` handles KMZ import/export (KML `<Folder>` =
   group, `<Placemark>` = POI) using only the .NET SDK's
   `System.IO.Compression`/`System.Xml.Linq` — no extra NuGet package. Both
   `ImportKmzAsync` methods (`PoiService`/`PercorsoService`) accept a plain

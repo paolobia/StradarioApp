@@ -15,7 +15,7 @@ an index, an overview map, and one page per quadrant.
   on the cursor, city search
 - **Pages**: right-click to add, drag to move, manual/automatic lock against
   accidental moves, automatic labels (A1, B2…)
-- **POI groups**: markers with customizable icon/color, added directly on
+- **POI groups**: markers with 16 icons, each with its own color, added directly on
   the map or via search — 43 built-in categories plus custom ones, live
   search (Overpass) or offline (downloadable per-continent local database),
   address and city search

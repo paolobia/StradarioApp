@@ -110,8 +110,8 @@ preferenze globali dell'app.
 
 - `Id` di gruppo: univoco fra i gruppi. `Id` di POI: univoco **dentro il
   gruppo**. Partire da 1 e incrementare.
-- `ColorHex`: `#RRGGBB` (es. `#1E88E5`, default). È il colore di **tutti** i
-  POI del gruppo.
+- `ColorHex`: `#RRGGBB` (es. `#1E88E5`, default). Identifica il gruppo
+  nell'interfaccia; il pin di ogni POI ha invece il colore fisso della sua icona.
 - `Icon` sta **sul singolo POI**. Se manca (`null`), all'apertura eredita
   `Icon` del gruppo (retrocompatibilità coi vecchi file); in pratica scrivila
   sempre sul POI.
@@ -151,7 +151,7 @@ Il set è chiuso: non esistono icone personalizzate.
 - **L'ordine dei `Points` è l'ordine del percorso.**
 - Un punto semplice ha solo `Lon`/`Lat`. Per una **tappa** aggiungere
   `"IsPoi": true` + `PoiLabel` (+ `PoiDescription`, `PoiIcon` opzionali).
-  Il colore della tappa è sempre quello del percorso.
+  Il colore del pin della tappa dipende dalla sua icona.
 - Le date stanno **solo sugli estremi del percorso** (`StartDateTime`,
   `EndDateTime`), mai sui punti intermedi.
 - `ColorHex` default `#E53935`.
@@ -222,8 +222,8 @@ Cosa viene letto e cosa no:
 | `ExtendedData` `stradarioDateStart` / `stradarioDateEnd` | date Da/A (§6) |
 
 Quando l'app **esporta** in KMZ, scrive le icone PNG (`files/icon_<gruppo>_<icona>.png`)
-e uno `<Style>` per ogni coppia icona/colore; in `.kml` grezzo usa solo il
-colore (`IconStyle/color`).
+e uno `<Style>` per ogni coppia gruppo/icona; in `.kml` grezzo usa solo il
+colore dell'icona (`IconStyle/color`).
 
 ### 3.2 Percorsi
 

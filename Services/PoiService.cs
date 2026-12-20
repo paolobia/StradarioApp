@@ -88,21 +88,13 @@ namespace StradarioApp.Services
                 // l'icona non è comunque renderizzabile senza href, quindi
                 // un solo stile per gruppo basato sul solo colore basta
                 // (come prima di questa modifica).
-                if (embedIcons)
-                {
-                    foreach (var icon in g.Items.Select(i => i.Icon ?? PoiIconType.Pin).Distinct())
-                        document.Add(new XElement(kml + "Style",
-                            new XAttribute("id", StyleId(g.Id, icon)),
-                            new XElement(kml + "IconStyle",
-                                new XElement(kml + "Icon", new XElement(kml + "href", $"files/{IconFileName(g.Id, icon)}")))));
-                }
-                else
-                {
+                foreach (var icon in g.Items.Select(i => i.Icon ?? PoiIconType.Pin).Distinct())
                     document.Add(new XElement(kml + "Style",
-                        new XAttribute("id", $"style_{g.Id}"),
+                        new XAttribute("id", StyleId(g.Id, icon)),
                         new XElement(kml + "IconStyle",
-                            new XElement(kml + "color", HexToKmlColor(g.ColorHex)))));
-                }
+                            embedIcons
+                                ? new XElement(kml + "Icon", new XElement(kml + "href", $"files/{IconFileName(g.Id, icon)}"))
+                                : new XElement(kml + "color", HexToKmlColor(PoiIconRenderer.ColorFor(icon))))));
 
                 var folder = new XElement(kml + "Folder",
                     new XElement(kml + "name", g.Name));
@@ -115,10 +107,8 @@ namespace StradarioApp.Services
                         new XElement(kml + "name", item.Label));
                     if (!string.IsNullOrWhiteSpace(item.Description))
                         placemark.Add(new XElement(kml + "description", item.Description));
-                    string styleUrl = embedIcons
-                        ? $"#{StyleId(g.Id, item.Icon ?? PoiIconType.Pin)}"
-                        : $"#style_{g.Id}";
-                    placemark.Add(new XElement(kml + "styleUrl", styleUrl));
+                    placemark.Add(new XElement(kml + "styleUrl",
+                        $"#{StyleId(g.Id, item.Icon ?? PoiIconType.Pin)}"));
                     // Simmetrico all'import (GcjTransform.Gcj02ToWgs84): un
                     // punto che cade in Cina viene qui ri-corretto da WGS84
                     // (usato internamente) a GCJ-02, così riaperto in un'app
@@ -145,9 +135,8 @@ namespace StradarioApp.Services
         private static string IconFileName(int groupId, PoiIconType icon) => $"icon_{groupId}_{icon}.png";
 
         // KML usa il formato colore "aabbggrr" (alpha, poi BGR invertito)
-        private static string HexToKmlColor(string hex)
+        private static string HexToKmlColor(SKColor c)
         {
-            var c = PoiIconRenderer.ParseColor(hex);
             return $"ff{c.Blue:x2}{c.Green:x2}{c.Red:x2}";
         }
 
@@ -179,7 +168,7 @@ namespace StradarioApp.Services
             {
                 foreach (var icon in g.Items.Select(i => i.Icon ?? PoiIconType.Pin).Distinct())
                 {
-                    using var bmp   = PoiIconRenderer.RenderToBitmap(icon, PoiIconRenderer.ParseColor(g.ColorHex), IconPixelSize);
+                    using var bmp   = PoiIconRenderer.RenderToBitmap(icon, IconPixelSize);
                     using var data  = bmp.Encode(SKEncodedImageFormat.Png, 100);
                     var entry = zip.CreateEntry($"files/{IconFileName(g.Id, icon)}");
                     await using var entryStream = entry.Open();

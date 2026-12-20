@@ -16,7 +16,7 @@ una pagina per quadrante.
 - **Pagine**: click destro per aggiungere, drag per spostare, blocco
   manuale/automatico contro spostamenti accidentali, etichette automatiche
   (A1, B2…)
-- **Gruppi POI**: marker con icona/colore personalizzabili, aggiunta diretta
+- **Gruppi POI**: marker con 16 icone, ognuna col suo colore, aggiunta diretta
   sulla mappa o via ricerca — 43 categorie predefinite più quelle
   personalizzate, ricerca dal vivo (Overpass) o offline (database locale
   scaricabile per continente), ricerca indirizzo e città

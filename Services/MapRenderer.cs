@@ -291,7 +291,6 @@ namespace StradarioApp.Services
 
             foreach (var group in poiGroups)
             {
-                var color = PoiIconRenderer.ParseColor(group.ColorHex);
                 foreach (var item in group.Items)
                 {
                     var (x, y) = GeoUtils.GeoToPixel(item.Lon, item.Lat,
@@ -309,7 +308,7 @@ namespace StradarioApp.Services
                     bool skipLabel = !string.IsNullOrWhiteSpace(item.Label)
                         && !seenLabelKeys.Add((item.Label, GeoUtils.LabelDedupKey(item.Lon), GeoUtils.LabelDedupKey(item.Lat)));
 
-                    PoiIconRenderer.DrawWithLabel(canvas, item.Icon ?? PoiIconType.Pin, color, item.Label,
+                    PoiIconRenderer.DrawWithLabel(canvas, item.Icon ?? PoiIconType.Pin, null, item.Label,
                         (float)x, (float)y, size,
                         occupiedLabelRects: occupiedLabelRects, alwaysShow: true, skipLabel: skipLabel);
                 }

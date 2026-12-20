@@ -211,7 +211,7 @@ namespace StradarioApp.UI
                 Margin = new Thickness(4, 0, 8, 0),
                 Stretch = Stretch.Uniform
             };
-            using (var bmp = PoiIconRenderer.RenderToBitmap(group.Icon, PoiIconRenderer.ParseColor(group.ColorHex), 40))
+            using (var bmp = PoiIconRenderer.RenderToBitmap(group.Icon, 40))
                 iconImg.Source = SkiaImageHelper.ToAvaloniaBitmap(bmp);
             Grid.SetColumn(iconImg, 1);
             row.Children.Add(iconImg);

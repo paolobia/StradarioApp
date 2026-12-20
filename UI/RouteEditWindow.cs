@@ -521,7 +521,7 @@ namespace StradarioApp.UI
             {
                 bool isSelected = entry.Type == p.PoiIcon;
 
-                using var bmp         = PoiIconRenderer.RenderToBitmap(entry.Type, color, 32);
+                using var bmp         = PoiIconRenderer.RenderToBitmap(entry.Type, 32);
                 var       avaloniaBmp = SkiaImageHelper.ToAvaloniaBitmap(bmp);
 
                 var tile = new Border

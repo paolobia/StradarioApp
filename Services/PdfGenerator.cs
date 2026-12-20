@@ -908,17 +908,16 @@ namespace StradarioApp.Services
             const double headerRowH    = 16;
             const double groupGapAbove = 10;
 
-            var iconCache = new Dictionary<string, XImage>();
-            XImage GetIcon(PoiIconType icon, string colorHex)
+            var iconCache = new Dictionary<PoiIconType, XImage>();
+            XImage GetIcon(PoiIconType icon)
             {
-                string key = $"{icon}_{colorHex}";
-                if (iconCache.TryGetValue(key, out var cached)) return cached;
-                using var bmp = PoiIconRenderer.RenderToBitmap(icon, PoiIconRenderer.ParseColor(colorHex), 48);
+                if (iconCache.TryGetValue(icon, out var cached)) return cached;
+                using var bmp = PoiIconRenderer.RenderToBitmap(icon, 48);
                 using var ms  = new MemoryStream();
                 bmp.Encode(ms, SKEncodedImageFormat.Png, 100);
                 ms.Position = 0;
                 var xImg = XImage.FromStream(() => new MemoryStream(ms.ToArray()));
-                iconCache[key] = xImg;
+                iconCache[icon] = xImg;
                 return xImg;
             }
 
@@ -1072,7 +1071,7 @@ namespace StradarioApp.Services
                     new XRect(margin, y, timeColWidth, entryRowH), XStringFormats.CenterLeft);
 
                 double iconY = y + (entryRowH - iconSize * 0.85) / 2.0;
-                gfx.DrawImage(GetIcon(entry.Icon, entry.ColorHex), iconX, iconY, iconSize * 0.85, iconSize * 0.85);
+                gfx.DrawImage(GetIcon(entry.Icon), iconX, iconY, iconSize * 0.85, iconSize * 0.85);
 
                 double ly = y + (entryRowH - labelLines.Count * descRowH) / 2.0;
                 foreach (var line in labelLines)
@@ -1127,7 +1126,7 @@ namespace StradarioApp.Services
                         }
 
                         double npIconY = y + (npRowH - nestedIconSize * 0.85) / 2.0;
-                        gfx!.DrawImage(GetIcon(np.Icon, entry.ColorHex), nestedX, npIconY, nestedIconSize * 0.85, nestedIconSize * 0.85);
+                        gfx!.DrawImage(GetIcon(np.Icon), nestedX, npIconY, nestedIconSize * 0.85, nestedIconSize * 0.85);
 
                         double nly = y + (npRowH - npLabelLines.Count * nestedDescRowH) / 2.0;
                         foreach (var line in npLabelLines)
@@ -1184,17 +1183,16 @@ namespace StradarioApp.Services
             // è ora una proprietà del singolo item, il colore resta del
             // gruppo — più item/gruppi diversi possono condividere la
             // stessa combinazione e riusare la stessa XImage.
-            var iconCache = new Dictionary<string, XImage>();
-            XImage GetIcon(PoiIconType icon, string colorHex)
+            var iconCache = new Dictionary<PoiIconType, XImage>();
+            XImage GetIcon(PoiIconType icon)
             {
-                string key = $"{icon}_{colorHex}";
-                if (iconCache.TryGetValue(key, out var cached)) return cached;
-                using var bmp = PoiIconRenderer.RenderToBitmap(icon, PoiIconRenderer.ParseColor(colorHex), 48);
+                if (iconCache.TryGetValue(icon, out var cached)) return cached;
+                using var bmp = PoiIconRenderer.RenderToBitmap(icon, 48);
                 using var ms  = new MemoryStream();
                 bmp.Encode(ms, SKEncodedImageFormat.Png, 100);
                 ms.Position = 0;
                 var xImg = XImage.FromStream(() => new MemoryStream(ms.ToArray()));
-                iconCache[key] = xImg;
+                iconCache[icon] = xImg;
                 return xImg;
             }
 
@@ -1277,7 +1275,7 @@ namespace StradarioApp.Services
                         NewPage();
 
                     double iconY = y + (itemRowH - iconSize * 0.85) / 2.0;
-                    gfx!.DrawImage(GetIcon(item.Icon ?? PoiIconType.Pin, group.ColorHex), margin + 10, iconY, iconSize * 0.85, iconSize * 0.85);
+                    gfx!.DrawImage(GetIcon(item.Icon ?? PoiIconType.Pin), margin + 10, iconY, iconSize * 0.85, iconSize * 0.85);
                     double itemLabelWidth = tableWidth * 0.55;
                     var (itemLabelFont, itemLabelText) = FitTextSingleLine(gfx, item.Label, itemFont, itemLabelWidth - 2, 6.5);
                     gfx.DrawString(itemLabelText, itemLabelFont, XBrushes.Black,
@@ -1347,7 +1345,7 @@ namespace StradarioApp.Services
             {
                 string key = $"{route.Id}_{point.PoiIcon}";
                 if (poiIconCache.TryGetValue(key, out var cached)) return cached;
-                using var bmp = PoiIconRenderer.RenderToBitmap(point.PoiIcon, PercorsoRenderer.ParseColor(route.ColorHex), 48);
+                using var bmp = PoiIconRenderer.RenderToBitmap(point.PoiIcon, 48);
                 using var ms  = new MemoryStream();
                 bmp.Encode(ms, SKEncodedImageFormat.Png, 100);
                 ms.Position = 0;
@@ -2191,7 +2189,7 @@ namespace StradarioApp.Services
 
             foreach (var group in poiGroups)
             {
-                var color = forceBlackWhite ? SKColors.Black : PoiIconRenderer.ParseColor(group.ColorHex);
+                var color = forceBlackWhite ? SKColors.Black : (SKColor?)null;
                 foreach (var item in group.Items)
                 {
                     if (!groupLabelPlacement.ContainsKey(item)) continue; // fuori pagina

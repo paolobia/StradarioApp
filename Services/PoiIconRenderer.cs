@@ -41,14 +41,38 @@ namespace StradarioApp.Services
             return SKColor.Parse(DefaultColorHex);
         }
 
-        // Disegna il pin del gruppo: (cx, cy) è la punta, cioè il punto
+        // Colore fisso di ciascuna icona: il pin di un POI si riconosce dal
+        // tipo, non dal gruppo/percorso a cui appartiene. Tutti abbastanza
+        // scuri da far risaltare il glifo bianco.
+        public static SKColor ColorFor(PoiIconType type) => SKColor.Parse(type switch
+        {
+            PoiIconType.Star       => "#F9A825", // giallo oro
+            PoiIconType.Flag       => "#C62828", // rosso scuro
+            PoiIconType.Home       => "#6D4C41", // marrone
+            PoiIconType.Church     => "#5E35B1", // viola
+            PoiIconType.Monument   => "#757575", // grigio
+            PoiIconType.Restaurant => "#EF6C00", // arancio
+            PoiIconType.Cafe       => "#A1665E", // caffellatte
+            PoiIconType.Shop       => "#D81B60", // rosa
+            PoiIconType.Parking    => "#283593", // blu scuro
+            PoiIconType.Hospital   => "#F44336", // rosso vivo
+            PoiIconType.Hotel      => "#AB47BC", // lilla
+            PoiIconType.Viewpoint  => "#00897B", // verde acqua
+            PoiIconType.Camping    => "#2E7D32", // verde
+            PoiIconType.Fountain   => "#0097A7", // ciano
+            PoiIconType.Info       => "#455A64", // ardesia
+            _                      => DefaultColorHex, // Pin: azzurro
+        });
+
+        // Disegna il pin di un POI: (cx, cy) è la punta, cioè il punto
         // geografico esatto; "size" è l'altezza complessiva del pin in pixel.
-        public static void Draw(SKCanvas canvas, PoiIconType type, SKColor color,
+        public static void Draw(SKCanvas canvas, PoiIconType type, SKColor? colorOverride,
             float cx, float cy, float size)
         {
             float r      = size * 0.32f;
             float bodyCy = cy - r * 1.5f;
 
+            var color = colorOverride ?? ColorFor(type);
             using var fill   = new SKPaint { Color = color, IsAntialias = true, Style = SKPaintStyle.Fill };
             using var border = new SKPaint
             {
@@ -121,7 +145,7 @@ namespace StradarioApp.Services
         // bene in stampa — sulla mappa interattiva, dove si può comunque
         // sempre zoomare per separare i marker, nascondere un'etichetta
         // sarebbe più fastidioso che utile.
-        public static void DrawWithLabel(SKCanvas canvas, PoiIconType type, SKColor color,
+        public static void DrawWithLabel(SKCanvas canvas, PoiIconType type, SKColor? color,
             string label, float x, float y, float size,
             List<SKRect>? occupiedLabelRects = null,
             bool useForcedPosition = false, (float tx, float ty, float textSize)? forcedPosition = null,
@@ -335,13 +359,13 @@ namespace StradarioApp.Services
         // Renderizza la sola icona (senza etichetta) su un bitmap trasparente
         // quadrato: usato per il PNG incorporato nel KMZ, le righe dell'elenco
         // POI nel PDF e le anteprime nel selettore icona della UI.
-        public static SKBitmap RenderToBitmap(PoiIconType type, SKColor color, int pixelSize)
+        public static SKBitmap RenderToBitmap(PoiIconType type, int pixelSize)
         {
             var bmp = new SKBitmap(pixelSize, pixelSize, SKColorType.Rgba8888, SKAlphaType.Premul);
             using var canvas = new SKCanvas(bmp);
             canvas.Clear(SKColors.Transparent);
             float size = pixelSize * 0.82f;
-            Draw(canvas, type, color, pixelSize / 2f, pixelSize * 0.66f, size);
+            Draw(canvas, type, null, pixelSize / 2f, pixelSize * 0.66f, size);
             return bmp;
         }
 

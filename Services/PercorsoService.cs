@@ -115,7 +115,7 @@ namespace StradarioApp.Services
                         ? new XElement(kml + "IconStyle",
                             new XElement(kml + "Icon", new XElement(kml + "href", $"files/routepoi_{r.Id}_{i}.png")))
                         : new XElement(kml + "IconStyle",
-                            new XElement(kml + "color", HexToKmlColor(r.ColorHex)));
+                            new XElement(kml + "color", HexToKmlColor(ToHex(PoiIconRenderer.ColorFor(p.PoiIcon)))));
                     document.Add(new XElement(kml + "Style", new XAttribute("id", poiStyleId), poiIconStyle));
 
                     var poiPlacemark = new XElement(kml + "Placemark",
@@ -162,6 +162,8 @@ namespace StradarioApp.Services
             await WriteRoutePoiIconEntriesAsync(zip, routes);
         }
 
+        private static string ToHex(SKColor c) => $"#{c.Red:X2}{c.Green:X2}{c.Blue:X2}";
+
         // Scrive le icone PNG dei punti-percorso marcati come POI
         // ("files/routepoi_{routeId}_{pointIndex}.png") in uno zip già
         // aperto — mirror di PoiService.WriteIconEntriesAsync, riusato anche
@@ -170,13 +172,12 @@ namespace StradarioApp.Services
         {
             foreach (var r in routes)
             {
-                var color = PercorsoRenderer.ParseColor(r.ColorHex);
                 for (int i = 0; i < r.Points.Count; i++)
                 {
                     var p = r.Points[i];
                     if (!p.IsPoi) continue;
 
-                    using var bmp  = PoiIconRenderer.RenderToBitmap(p.PoiIcon, color, IconPixelSize);
+                    using var bmp  = PoiIconRenderer.RenderToBitmap(p.PoiIcon, IconPixelSize);
                     using var data = bmp.Encode(SKEncodedImageFormat.Png, 100);
                     var entry = zip.CreateEntry($"files/routepoi_{r.Id}_{i}.png");
                     await using var entryStream = entry.Open();

@@ -1959,9 +1959,9 @@ namespace StradarioApp.UI
         // Icona POI renderizzata come piccola Image per l'albero di
         // navigazione — stesso bitmap (forma+colore) mostrato su mappa/PDF,
         // non un glifo generico. Usata da BuildPoiItemLeaf/BuildRoutePointLeaf.
-        private static Image BuildPoiIconImage(PoiIconType icon, string colorHex, double size = 16)
+        private static Image BuildPoiIconImage(PoiIconType icon, double size = 16)
         {
-            using var bmp = PoiIconRenderer.RenderToBitmap(icon, PoiIconRenderer.ParseColor(colorHex), 32);
+            using var bmp = PoiIconRenderer.RenderToBitmap(icon, 32);
             using var cropped = SkiaImageHelper.CropToContent(bmp);
             return new Image
             {
@@ -2012,7 +2012,7 @@ namespace StradarioApp.UI
                     TextTrimming    = TextTrimming.CharacterEllipsis
                 });
             var labelRow = new StackPanel { Orientation = Avalonia.Layout.Orientation.Horizontal, Spacing = 4 };
-            labelRow.Children.Add(BuildPoiIconImage(item.Icon ?? PoiIconType.Pin, group.ColorHex));
+            labelRow.Children.Add(BuildPoiIconImage(item.Icon ?? PoiIconType.Pin));
             labelRow.Children.Add(new TextBlock { Text = item.Label, FontSize = 12, TextTrimming = TextTrimming.CharacterEllipsis });
             info.Children.Add(labelRow);
             info.Children.Add(new TextBlock
@@ -2452,7 +2452,7 @@ namespace StradarioApp.UI
             if (p.IsPoi)
             {
                 var labelRow = new StackPanel { Orientation = Avalonia.Layout.Orientation.Horizontal, Spacing = 4 };
-                labelRow.Children.Add(BuildPoiIconImage(p.PoiIcon, route.ColorHex));
+                labelRow.Children.Add(BuildPoiIconImage(p.PoiIcon));
                 labelRow.Children.Add(new TextBlock { Text = leafLabel, FontSize = 12 });
                 info.Children.Add(labelRow);
             }

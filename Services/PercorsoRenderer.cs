@@ -107,7 +107,7 @@ namespace StradarioApp.Services
                 var gp = route.Points[i];
                 if (gp.IsPoi)
                 {
-                    PoiIconRenderer.Draw(canvas, gp.PoiIcon, color, (float)pts[i].x, (float)pts[i].y, poiSize);
+                    PoiIconRenderer.Draw(canvas, gp.PoiIcon, colorOverride, (float)pts[i].x, (float)pts[i].y, poiSize);
                     continue;
                 }
                 float r = (i == 0 || i == pts.Count - 1) ? 5.5f : 3f;
@@ -184,7 +184,7 @@ namespace StradarioApp.Services
                         // disegnata ma il testo viene evitato (v. seenLabelKeys).
                         bool skipLabel = seenLabelKeys != null && !string.IsNullOrWhiteSpace(gp.PoiLabel)
                             && !seenLabelKeys.Add((gp.PoiLabel, GeoUtils.LabelDedupKey(gp.Lon), GeoUtils.LabelDedupKey(gp.Lat)));
-                        PoiIconRenderer.DrawWithLabel(canvas, gp.PoiIcon, color, gp.PoiLabel, (float)pts[i].x, (float)pts[i].y, poiSize,
+                        PoiIconRenderer.DrawWithLabel(canvas, gp.PoiIcon, colorOverride, gp.PoiLabel, (float)pts[i].x, (float)pts[i].y, poiSize,
                             occupiedLabelRects: occupiedLabelRects, alwaysShow: occupiedLabelRects != null, skipLabel: skipLabel);
                         continue;
                     }
